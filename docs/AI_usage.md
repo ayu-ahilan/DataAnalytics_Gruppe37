@@ -51,6 +51,7 @@
 - The AI first wrote everything in German because we communicated with it in German; the language requirement of the course had to be clarified by us with the lecturers.
 
 ## Where something did not work
+- **Review of the concept slides (13 Dec 2026):** Marc had the concept slides checked with Claude. It found contradictions between slides (6 % overall vs. 8 % in the test week for the accuracy example; 8.6 % vs. 8.5 % late in Romandy because one chart only uses arrivals with a known stop before), an imprecise wording of the odds ratio (“chance” instead of “odds”), a missing description of the data structure and of the reasons for the methods, and no result for H2 and H3 on the slides. All numbers were checked against `outputs/*.csv`. After the review, H2 counts as only partly confirmed and H3 as not confirmed (rain effect larger than expected) → AI-written summaries of hypotheses must be checked against the results, too.
 - **Extension to six weeks (24 Nov 2026):**
   - The temporary working folder of the AI had been cleared between sessions; helper scripts (chart script, slide files) were lost and had to be reconstructed. The chart script is now part of the repository (`src/slide_charts.py`).
   - PowerPoint had re-saved the exported slide file and renamed the embedded images, so the first automated update of the PowerPoint file produced a broken file; the validation caught it before it was used.

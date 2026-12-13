@@ -28,13 +28,9 @@ FILTER = ("t.arr_scheduled IS NOT NULL AND t.cancelled = 0 AND t.arr_status = 'R
 FIG = (10.0, 6.0)
 FUNNEL = [
     ("all train stops", "SELECT COUNT(*) FROM stops t"),
-    ("with arrival time", "SELECT COUNT(*) FROM stops t WHERE t.arr_scheduled IS NOT NULL"),
-    ("not cancelled", "SELECT COUNT(*) FROM stops t WHERE t.arr_scheduled IS NOT NULL AND t.cancelled = 0"),
-    ("time measured", "SELECT COUNT(*) FROM stops t WHERE t.arr_scheduled IS NOT NULL "
-                                    "AND t.cancelled = 0 AND t.arr_status = 'REAL'"),
-    ("plausible delay", f"SELECT COUNT(*) FROM stops t WHERE {FILTER}"),
+    ("after cleaning", f"SELECT COUNT(*) FROM stops t WHERE {FILTER}"),
     ("+ stations", f"SELECT COUNT(*) FROM stops t JOIN stations s ON s.bpuic = t.bpuic WHERE {FILTER}"),
-    ("+ weather (top 100)", "SELECT COUNT(*) FROM analysis"),
+    ("+ weather", "SELECT COUNT(*) FROM analysis"),
 ]
 
 
@@ -66,17 +62,17 @@ def delay_by_hour(conn, path):
 
 def integration_funnel(conn, path):
     labels = [label for label, _ in FUNNEL][::-1]
-    values = [conn.execute(q).fetchone()[0] for _, q in FUNNEL][::-1]
-    fig, ax = plt.subplots(figsize=FIG)
-    ax.barh(labels, values, color=[ORANGE] + [BLUE] * (len(values) - 1), height=0.62)
+    values = [conn.execute(q).fetchone()[0] / 1e6 for _, q in FUNNEL][::-1]
+    fig, ax = plt.subplots(figsize=(8.0, 6.0))
+    ax.barh(labels, values, color=[ORANGE] + [BLUE] * (len(values) - 1), height=0.6)
     for y, v in enumerate(values):
-        ax.text(v + max(values) * 0.015, y, f"{v / 1e6:.2f} M", va="center", fontsize=26, color=INK)
-    ax.set_xlim(0, max(values) * 1.32)
-    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: "0" if x == 0 else f"{x / 1e6:g} M"))
-    ax.set_xlabel("Number of rows (M = million)")
-    ax.tick_params(axis="y", length=0, labelsize=28, labelcolor=INK)
-    ax.spines["left"].set_visible(False)
-    plt.tight_layout(); plt.savefig(path, dpi=200); plt.close(fig)
+        ax.text(v + 0.12, y, f"{v:.2f} M", va="center", fontsize=32, color=INK, fontweight="bold")
+    ax.set_xlim(0, max(values) * 1.38)
+    ax.set_xticks([])
+    ax.spines["bottom"].set_visible(False); ax.spines["left"].set_visible(False)
+    ax.tick_params(axis="y", length=0, labelsize=32, labelcolor=INK)
+    fig.text(0.03, 0.95, "Rows left after each step", fontsize=30, color=MUTED, ha="left", va="top")
+    plt.tight_layout(rect=(0, 0, 1, 0.9)); plt.savefig(path, dpi=200); plt.close(fig)
 
 
 def inherited_vs_gained(conn, path):
@@ -86,19 +82,21 @@ def inherited_vs_gained(conn, path):
                AVG(CASE WHEN arr_delay_min >= 3 THEN prev_dep_delay >= 3 END) AS late_already_before
         FROM analysis WHERE region IN ('German-speaking', 'Romandy') AND prev_dep_delay IS NOT NULL
         GROUP BY region""", conn).set_index("region")
+    print(d)
     fig, ax = plt.subplots(figsize=FIG)
     for i, (region, col, label) in enumerate(REGIONS):
         before = 100 * d.loc[region, "late"] * d.loc[region, "late_already_before"]
         new = 100 * d.loc[region, "late"] - before
         ax.barh(i, before, color=col, height=0.55)
         ax.barh(i, new, left=before, color=col, alpha=0.35, height=0.55)
-        ax.text(before + new + 0.15, i, f"{before + new:.1f}% late", va="center", fontsize=28, color=INK)
-    ax.set_yticks([0, 1]); ax.set_yticklabels([r[2] for r in REGIONS])
+        ax.text(before + new + 0.2, i, f"{before + new:.1f} % late", va="center", fontsize=32,
+                color=INK, fontweight="bold")
+    ax.set_yticks([0, 1]); ax.set_yticklabels(["German-\nspeaking", "Romandy"])
     ax.set_xlabel("Late trains in %")
-    ax.set_xlim(0, 100 * d["late"].max() * 1.35); ax.set_ylim(-0.6, 2.25)
-    ax.text(0, 1.95, "dark = already late at the stop before", fontsize=24, color=MUTED)
-    ax.text(0, 1.62, "light = new delay", fontsize=24, color=MUTED)
-    ax.tick_params(axis="y", length=0, labelsize=28, labelcolor=INK); ax.spines["left"].set_visible(False)
+    ax.set_xlim(0, 12.5); ax.set_ylim(-0.6, 2.3)
+    ax.text(0, 2.0, "\u25a0 dark = already late at the stop before", fontsize=30, color=INK)
+    ax.text(0, 1.62, "\u25a0 light = new delay", fontsize=30, color=MUTED)
+    ax.tick_params(axis="y", length=0, labelsize=32, labelcolor=INK); ax.spines["left"].set_visible(False)
     plt.tight_layout(); plt.savefig(path, dpi=200); plt.close(fig)
 
 

@@ -1,22 +1,26 @@
 # Concept presentation: outline (Tue, 15 Dec 2026, 11:00–12:45, SW301, 10 min)
 
 Also upload the slides as PDF to Moodle (deadline 10 Jan 2027, 23:59). Each slide covers one of the 8 assessment criteria.
-Status: updated to the six-week data (24 Nov 2026).
+Status: final concept version after the review on 13 Dec 2026 (12 slides, reading text ≥ 32 px for the projector).
 
 | # | Slide | Content | Chart / table | Speaker | Time |
 |---|---|---|---|---|---|
-| 1 | Title | “When and where are trains late?”, Group 37, **Marc Stump, Ayushan Ahilan** | – | Ayushan | 0:15 |
-| 2 | Outline | Background · question · data · methods · expected results · timeline | – | Ayushan | 0:15 |
-| 3 | Background & problem | Punctuality is reported as one average; differences between regions and times of day are rarely studied; open actual data shows every stop; SBB threshold 3 min | – | Ayushan | 1:15 |
-| 4 | Objective & research question | Research question + H1 (peak effect differs between regions), H2 (train type and operator matter most), H3 (rain matters slightly) | – | Ayushan | 1:00 |
-| 5 | Data sources | 3 sources via web APIs; 5 Oct – 15 Nov 2026, six full weeks; 6.73 M train stops, 31,095 stations, 103,200 hourly weather values | table of the 3 sources | Ayushan | 1:00 |
-| 6 | Data structure & integration | SQLite schema (stops, stations, weather → analysis), join keys `bpuic` and hour, funnel 6.73 M → 1.30 M arrivals, knock-on delay via `LAG` | `outputs/slide_chart_integration_funnel.png` | Marc | 1:15 |
-| 7 | Methods | EDA → classification (logistic regression, random forest, gradient boosting vs. baseline, rolling CV over 6 weeks) → measures of fit (precision, recall, F1, ROC-AUC, PR-AUC, tuned threshold) → group comparison (models per group, permutation importance, logit with interaction, cluster-robust SE, knock-on delay); bonus: map, k-means, chi²/ANOVA/correlation, GitHub | – | Marc | 1:45 |
-| 8 | Expected results (first findings) | 6.1% late; German-speaking 5.5% vs. Romandy 8.6%; peak-hour odds ratio 1.79 vs. 1.19; Romandy stays high in the evening; 81% of late arrivals were already late at the previous stop; ROC-AUC 0.73 (0.95 with the previous delay) | `outputs/slide_chart_delay_by_hour.png` | Marc | 1:30 |
-| 9 | Timeline & risks | Data, integration, EDA and models done; December: final slides, video, appendix; risks: six autumn weeks, 18 stations in Romandy, region via canton, weather only at arrival station, causes of disruptions unknown | – | Ayushan | 0:45 |
-| 10 | Questions | Thank you, sources, GitHub link | – | both | 0:15 |
+| 1 | Title | “When and where are trains late?”, Group 37, **Marc Stump, Ayushan Ahilan**; late = ≥ 3 min | – | Ayushan | 0:25 |
+| 2 | Outline | Background · question · data · integration · methods · results · plan | – | Ayushan | 0:22 |
+| 3 | Background | Punctuality is reported as one national number; one average hides regional and time differences; SBB threshold 3 min | – | Ayushan | 0:53 |
+| 4 | Research question | Research question + H1 (peak effect differs between regions), H2 (train type and operator matter most), H3 (rain matters only slightly) | – | Ayushan | 0:56 |
+| 5 | Data | 3 sources via APIs; 5 Oct – 15 Nov 2026, six full weeks; 6.73 M train stops, 31,095 stations, 103,200 hourly weather values | 3 source cards | Ayushan | 0:55 |
+| 6 | Database & integration | SQLite tables with their key columns (stops, stations, weather → analysis), joins on `bpuic` and `bpuic` + hour; rows left: 6.73 M → 5.76 M after cleaning → 5.76 M + stations → 1.30 M + weather | `outputs/slide_chart_integration_funnel.png` | Marc | 1:02 |
+| 7 | Methods – and why | EDA, models (logistic regression, random forest, gradient boosting vs. baseline), testing on later weeks, comparison per region and time; each with its reason | 2×2 cards | Marc | 1:01 |
+| 8 | How we judge a model | Test week: 8 % late → “always on time” is 92 % correct but finds no late train; precision, recall, ROC-AUC, PR-AUC (guessing = 0.08) | – | Marc | 1:00 |
+| 9 | First results | German-speaking 5.5 % vs. Romandy 8.6 % late; peak odds ratio 1.79 vs. 1.19; region difference p < 0.001 | `outputs/slide_chart_delay_by_hour.png` | Marc | 1:07 |
+| 10 | Delays are passed on | 81 % of late arrivals were already late at the stop before; ROC-AUC 0.73 → 0.95 with the previous delay (short-term forecast only) | `outputs/slide_chart_inherited_delay.png` | Marc | 0:50 |
+| 11 | Where we stand | H1 confirmed, H2 partly (in Romandy station size matters most), H3 not confirmed (8.8 % late with rain vs. 5.2 % without); limits; next steps until 10 Jan | – | Ayushan | 0:52 |
+| 12 | Questions | Thank you, sources, GitHub link | – | both | 0:08 |
 
-Total ≈ 9:15 (Ayushan ≈ 4:30, Marc ≈ 4:30).
+Total ≈ 9:31 at 125 words per minute (Ayushan ≈ 4:23, Marc ≈ 5:00).
+
+**Wording rules:** values of the test week (8.2 % late, baseline accuracy 0.918) are always labelled “test week”; overall values (6.1 %) “all 6 weeks”. An odds ratio is always described with “odds”, never as “chance” or “times more delays”.
 
 **Note on H1:** originally H1 was “peak hours increase the risk more strongly in Romandy”. The data shows the opposite; H1 was rephrased without a direction (documented in `docs/AI_usage.md`).
 
