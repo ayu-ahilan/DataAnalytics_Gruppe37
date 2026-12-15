@@ -7,8 +7,9 @@
 |---|---|---|
 | Claude in the browser (claude.ai, Cowork) | summarising the Moodle requirements, finding a topic, project structure, first draft of all scripts and notebooks, research on the data sources | Ayushan, 3 Nov 2026 |
 | Claude Code (desktop app, working directly in the project folder) | running and monitoring the data collection, running the notebooks with real data, writing the interpretations, adapting the presentation outline, creating and checking the concept slides, setting up the Git repository, translating all deliverables into English, extending the data to six weeks and improving the analysis | Ayushan, 3–24 Nov 2026 |
+| Claude (review of the concept slides) | checking the concept slides for contradictions and unclear wording, new integration and knock-on charts | Marc, 13 Dec 2026 |
+| Claude Code (desktop app) | final presentation PDF with appendix, notebook screenshots for the appendix, video script, splitting the database for Moodle (`src/restore_stops.py`), final check against the Moodle requirements | Ayushan, 15 Dec 2026 |
 
-*(Add further tools here, e.g. GitHub Copilot, if they are used later.)*
 
 ## What the AI did
 **Phase 1 – draft (Claude in the browser)**
@@ -34,6 +35,13 @@
 - Improved the modelling: gradient boosting as a fourth model, rolling time-series cross-validation over the weeks, PR-AUC, a decision threshold chosen on a validation week, cluster-robust standard errors in the logit models and a second logit model with the inherited delay.
 - Re-ran all notebooks, rewrote the interpretations, updated the slides and wrote an internal briefing for the presentation.
 
+**Phase 5 – final deliverables (Claude Code, 15 Dec 2026)**
+- Checked the Moodle requirements for the final submission and compared them with the repository.
+- Built the final presentation PDF (structure from Moodle: introduction, materials and methods, results and discussion, conclusions, reflection on AI usage) and an appendix with screenshots of our notebooks for every point we claim.
+- Wrote the video script (two speakers, under 10 minutes) based on the script of the concept presentation.
+- Split the database for Moodle (max. 100 MB per file): a slim database for notebooks 03–05 in the materials ZIP, the raw train stops in three parts, and `src/restore_stops.py` to put them back together. The restore was tested from the ZIP files (6,731,306 rows).
+- No new analysis was run; all numbers come from the existing `outputs/*.csv`.
+
 ## Advantages
 - Very fast start: a working project structure in a short time.
 - Helpful for researching the API endpoints and for handling special cases (e.g. 7-/9-digit BPUIC, SLOID, daylight saving time change).
@@ -51,6 +59,7 @@
 - The AI first wrote everything in German because we communicated with it in German; the language requirement of the course had to be clarified by us with the lecturers.
 
 ## Where something did not work
+- **Final deliverables (15 Dec 2026):** the first version of the final deck was about 15 minutes long and had to be shortened to under 10 minutes; one slide still said “4 test weeks” instead of 3 and was corrected. In the PDF check, some text boxes overflowed and the code in two notebook screenshots was too small to read → every page of the PDF was checked visually before submission.
 - **Review of the concept slides (13 Dec 2026):** Marc had the concept slides checked with Claude. It found contradictions between slides (6 % overall vs. 8 % in the test week for the accuracy example; 8.6 % vs. 8.5 % late in Romandy because one chart only uses arrivals with a known stop before), an imprecise wording of the odds ratio (“chance” instead of “odds”), a missing description of the data structure and of the reasons for the methods, and no result for H2 and H3 on the slides. All numbers were checked against `outputs/*.csv`. After the review, H2 counts as only partly confirmed and H3 as not confirmed (rain effect larger than expected) → AI-written summaries of hypotheses must be checked against the results, too.
 - **Extension to six weeks (24 Nov 2026):**
   - The temporary working folder of the AI had been cleared between sessions; helper scripts (chart script, slide files) were lost and had to be reconstructed. The chart script is now part of the repository (`src/slide_charts.py`).

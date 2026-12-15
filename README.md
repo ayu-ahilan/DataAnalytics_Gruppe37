@@ -71,6 +71,10 @@ After an interruption simply restart: days that are already loaded are skipped.
 The charts are saved automatically in `outputs/`. The charts for the slides are created with `python -m src.slide_charts`.
 
 ## Notes
-- The daily actual data files are only available online for about 7 weeks. The data used here can therefore no longer be downloaded again; the database (≈ 1.6 GB) is submitted with the materials ZIP on Moodle.
+- The daily actual data files are only available online for about 7 weeks. The data used here can therefore no longer be downloaded again. The database (≈ 1.6 GB) is not on GitHub; it is submitted on Moodle in parts (max. 100 MB per file):
+  - `materials_group_37.zip` – code, executed notebooks, outputs and a database with the tables `stations`, `weather`, `analysis` and `load_log` (enough for notebooks 03–05),
+  - `materials_group_37_raw_stops_part_1.zip` … `_part_3.zip` – the raw table `stops`, two weeks each.
+
+  To restore the full database, unzip the parts into `data/` and run `python -m src.restore_stops`.
 - The weather data (ERA5) is published with a delay of about 5 days. The script therefore only loads days that are at least 6 days old.
 - Attribution (licence opendata.swiss “BY”): data from opentransportdata.swiss and Open-Meteo.com (CC BY 4.0).

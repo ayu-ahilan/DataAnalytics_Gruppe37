@@ -100,12 +100,75 @@ def inherited_vs_gained(conn, path):
     plt.tight_layout(); plt.savefig(path, dpi=200); plt.close(fig)
 
 
+# ---- charts for the final presentation (read the result tables of notebook 04) ----
+NICE = {"operator_group": "railway company", "log_station_size": "station size", "hour": "hour of day",
+        "train_type_group": "train type", "peak": "peak hours", "precipitation": "rain amount",
+        "temperature": "temperature", "weekend": "weekend", "wind": "wind"}
+
+
+def model_comparison(path):
+    d = pd.read_csv(config.OUTPUT_DIR / "04_cross_validation.csv", header=[0, 1], index_col=0)
+    names = {"Baseline (always on time)": "Baseline", "Logistic regression": "Logistic\nregression",
+             "Random forest": "Random\nforest", "Gradient boosting": "Gradient\nboosting"}
+    mean, std = d[("ROC-AUC", "mean")], d[("ROC-AUC", "std")]
+    fig, ax = plt.subplots(figsize=(10.0, 6.0))
+    cols = [GRID if m.startswith("Baseline") else (ORANGE if m == "Gradient boosting" else BLUE) for m in mean.index]
+    ax.bar([names[m] for m in mean.index], mean, yerr=std, color=cols, capsize=8, width=0.6,
+           error_kw={"elinewidth": 2, "ecolor": INK})
+    for i, v in enumerate(mean):
+        ax.text(i, v + std.iloc[i] + 0.012, f"{v:.2f}", ha="center", fontsize=30, fontweight="bold", color=INK)
+    ax.set_ylim(0.4, 0.8); ax.set_ylabel("ROC-AUC")
+    ax.axhline(0.5, color=MUTED, lw=1.5, ls="--")
+    ax.tick_params(axis="x", length=0, labelsize=26, labelcolor=INK)
+    plt.tight_layout(); plt.savefig(path, dpi=200); plt.close(fig)
+
+
+def importance_by_region(path):
+    d = pd.read_csv(config.OUTPUT_DIR / "04_feature_importance_groups.csv", index_col=0)
+    d = d.loc[[k for k in NICE if k in d.index and k not in ("wind", "weekend")], ["German-speaking", "Romandy"]]
+    d = d.sort_values("Romandy")
+    fig, ax = plt.subplots(figsize=(10.0, 6.4))
+    y = range(len(d))
+    ax.barh([i + 0.2 for i in y], d["German-speaking"], height=0.38, color=BLUE, label="German-speaking")
+    ax.barh([i - 0.2 for i in y], d["Romandy"], height=0.38, color=ORANGE, label="Romandy")
+    ax.set_yticks(list(y)); ax.set_yticklabels([NICE[k] for k in d.index])
+    ax.set_xlabel("Importance (drop in ROC-AUC)")
+    ax.tick_params(axis="y", length=0, labelsize=28, labelcolor=INK); ax.spines["left"].set_visible(False)
+    ax.legend(frameon=False, fontsize=26, loc="lower center", bbox_to_anchor=(0.4, 1.0), ncol=2)
+    plt.tight_layout(); plt.savefig(path, dpi=200); plt.close(fig)
+
+
+def odds_ratios(path):
+    d = pd.read_csv(config.OUTPUT_DIR / "04_logit_odds_ratios.csv", index_col=0)
+    rows = [("peak", "Peak hours (German-sp.)"),
+            ("C(region, Treatment('German-speaking'))[T.Romandy]", "Romandy (off-peak)"),
+            ("C(region, Treatment('German-speaking'))[T.Romandy]:peak", "Extra peak effect Romandy"),
+            ("precipitation", "Rain, per mm/h"),
+            ("C(train_type_group, Treatment('S-Bahn'))[T.InterCity]", "InterCity vs. S-Bahn"),
+            ("weekend", "Weekend")]
+    fig, ax = plt.subplots(figsize=(10.0, 6.0))
+    for i, (k, label) in enumerate(rows[::-1]):
+        r = d.loc[k]; col = BLUE if r["Odds ratio"] >= 1 else ORANGE
+        ax.plot([r["CI 2.5%"], r["CI 97.5%"]], [i, i], color=col, lw=4)
+        ax.plot(r["Odds ratio"], i, "o", color=col, ms=16)
+        ax.text(r["Odds ratio"], i + 0.22, f"{r['Odds ratio']:.2f}", ha="center", va="bottom",
+                fontsize=28, fontweight="bold", color=INK)
+    ax.axvline(1, color=MUTED, lw=2, ls="--")
+    ax.set_yticks(range(len(rows))); ax.set_yticklabels([l for _, l in rows[::-1]])
+    ax.set_xlim(0.4, 2.4); ax.set_ylim(-0.5, 5.8); ax.set_xlabel("Odds ratio (1 = no effect)")
+    ax.tick_params(axis="y", length=0, labelsize=26, labelcolor=INK); ax.spines["left"].set_visible(False)
+    plt.tight_layout(); plt.savefig(path, dpi=200); plt.close(fig)
+
+
 def main():
     conn = get_connection()
     config.OUTPUT_DIR.mkdir(exist_ok=True)
     delay_by_hour(conn, config.OUTPUT_DIR / "slide_chart_delay_by_hour.png")
     integration_funnel(conn, config.OUTPUT_DIR / "slide_chart_integration_funnel.png")
     inherited_vs_gained(conn, config.OUTPUT_DIR / "slide_chart_inherited_delay.png")
+    model_comparison(config.OUTPUT_DIR / "slide_chart_model_comparison.png")
+    importance_by_region(config.OUTPUT_DIR / "slide_chart_importance_by_region.png")
+    odds_ratios(config.OUTPUT_DIR / "slide_chart_odds_ratios.png")
     print("slide charts written to", config.OUTPUT_DIR)
 
 
